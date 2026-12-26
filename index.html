@@ -146,53 +146,75 @@
     flex-shrink: 0;
   }
 
+  /* ===== 双方同一行左右并排 ===== */
   .pair {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 4px;
   }
+
   .person {
+    flex: 1 1 0;
+    min-width: 0;
     background: #fff6fa;
     border: 1px solid #ffeaf3;
     border-radius: 10px;
-    padding: 8px 10px;
+    padding: 8px 8px;
+  }
+
+  .p-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 4px;
+    font-size: 13px;
+    line-height: 1.5;
     min-width: 0;
   }
-  .p-name {
-    font-size: 13px;
+  .p-name-text {
     font-weight: 600;
     color: #7a3355;
     overflow-wrap: anywhere;
     word-break: break-word;
   }
-  .race {
+
+  .tag {
+    display: inline-block;
     font-size: 11px;
     font-weight: 400;
-    color: #c06a90;
-    background: #ffe4ef;
+    line-height: 1.5;
     padding: 1px 6px;
     border-radius: 999px;
-    margin-left: 5px;
     white-space: nowrap;
   }
+  .tag.sex {
+    background: #f3e6ff;
+    color: #8a5fb0;
+  }
+  .tag.race {
+    background: #ffe4ef;
+    color: #c06a90;
+  }
+
   .link {
-    text-align: center;
+    flex: 0 0 18px;
+    width: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: #ff7fb0;
     font-size: 13px;
     line-height: 1;
-    padding: 1px 0;
   }
 
-  @media (min-width: 480px) {
-    .pair { flex-direction: row; align-items: stretch; }
-    .person { flex: 1 1 0; }
-    .link {
-      width: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
+  @media (max-width: 420px) {
+    body { padding: 10px 8px 24px; }
+    .board { padding: 8px; }
+    .entry { padding: 8px; }
+    .person { padding: 7px 6px; }
+    .link { flex-basis: 14px; width: 14px; font-size: 12px; }
+    .tag { font-size: 10px; padding: 1px 5px; }
   }
 
   /* ========== 底部说明 ========== */
@@ -201,6 +223,7 @@
     font-size: 11px;
     color: #c9a2b5;
     margin: 14px 0 0;
+    line-height: 1.6;
   }
 
   /* ========== 弹窗 ========== */
@@ -307,12 +330,16 @@
   }
   input[type="text"]::placeholder { color: #ddb8ca; }
 
-  /* ===== 种族四格按钮（按图片样式） ===== */
+  /* ===== 性别 / 种族 按钮组 ===== */
   .race-group {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     margin-top: 2px;
+  }
+
+  .sex-group {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .race-btn {
@@ -424,7 +451,7 @@
     <div class="list" id="list"></div>
   </section>
 
-  <p class="foot">数据保存在本设备浏览器中，再次打开依然留存</p>
+  <p class="foot">排序：道侣契·双修在前，道侣契·同心在后；同等级先录入的在上<br>数据保存在本设备浏览器中，再次打开依然留存</p>
 </div>
 
 <div class="overlay" id="overlay">
@@ -440,6 +467,8 @@
   /* ==================== 常量 ==================== */
   var STORAGE_KEY = 'jintian_yinyuanbang_v1';
   var RACES = ['人族', '妖族', '鬼族', '魔族'];
+  var SEXES = ['男', '女'];
+  var LEVEL = { '同心': 1, '双修': 2 };
 
   /* ==================== 状态 ==================== */
   var records = [];
@@ -513,8 +542,10 @@
       records.push({
         id: (typeof r.id === 'string' && r.id) ? r.id : uid(),
         name1: r.name1,
+        sex1: SEXES.indexOf(r.sex1) >= 0 ? r.sex1 : '男',
         race1: RACES.indexOf(r.race1) >= 0 ? r.race1 : '人族',
         name2: r.name2,
+        sex2: SEXES.indexOf(r.sex2) >= 0 ? r.sex2 : '男',
         race2: RACES.indexOf(r.race2) >= 0 ? r.race2 : '人族',
         status: r.status === '双修' ? '双修' : '同心',
         time: (typeof r.time === 'number' && isFinite(r.time)) ? r.time : Date.now()
@@ -535,12 +566,13 @@
   }
 
   /* ==================== 渲染 ==================== */
-  function personEl(name, race) {
+  function personEl(name, sex, race) {
     var box = el('div', 'person');
 
     var nameRow = el('div', 'p-name');
-    nameRow.appendChild(document.createTextNode(name));
-    nameRow.appendChild(el('span', 'race', race));
+    nameRow.appendChild(el('span', 'p-name-text', name));
+    nameRow.appendChild(el('span', 'tag sex', sex));
+    nameRow.appendChild(el('span', 'tag race', race));
     box.appendChild(nameRow);
 
     return box;
@@ -557,9 +589,9 @@
     wrap.appendChild(head);
 
     var pair = el('div', 'pair');
-    pair.appendChild(personEl(r.name1, r.race1));
+    pair.appendChild(personEl(r.name1, r.sex1, r.race1));
     pair.appendChild(el('div', 'link', '❤'));
-    pair.appendChild(personEl(r.name2, r.race2));
+    pair.appendChild(personEl(r.name2, r.sex2, r.race2));
     wrap.appendChild(pair);
 
     return wrap;
@@ -573,8 +605,23 @@
       return;
     }
 
-    /* 按录入时间排序：最新的在最上面 */
-    var sorted = records.slice().sort(function (a, b) { return b.time - a.time; });
+    /*
+      排序规则：
+      1. 先按道侣等级：道侣契·双修 > 道侣契·同心（高等级在前）
+      2. 同一等级按录入时间升序：先录入的在上
+      3. 时间相同则保持原始顺序，保证稳定
+    */
+    var sorted = records
+      .map(function (r, i) { return { r: r, i: i }; })
+      .sort(function (A, B) {
+        var a = A.r, b = B.r;
+        var la = LEVEL[a.status] || 0;
+        var lb = LEVEL[b.status] || 0;
+        if (la !== lb) return lb - la;
+        if (a.time !== b.time) return a.time - b.time;
+        return A.i - B.i;
+      })
+      .map(function (x) { return x.r; });
 
     var frag = document.createDocumentFragment();
     for (var i = 0; i < sorted.length; i++) {
@@ -614,8 +661,8 @@
     if (e.key === 'Escape' && overlayEl.classList.contains('show')) closeModal();
   });
 
-  /* ==================== 种族按钮绑定 ==================== */
-  function bindRaceGroups(container) {
+  /* ==================== 选项按钮绑定 ==================== */
+  function bindChoiceGroups(container) {
     var groups = container.querySelectorAll('.race-group');
     for (var i = 0; i < groups.length; i++) {
       (function (group) {
@@ -637,14 +684,15 @@
   }
 
   /* ==================== 表单模板 ==================== */
-  function raceButtonsHtml(groupKey) {
-    var out = '<div class="race-group" data-group="' + groupKey + '">';
-    for (var i = 0; i < RACES.length; i++) {
-      var r = RACES[i];
-      var active = i === 0;
+  function choiceGroupHtml(extraClass, hiddenId, defVal, list) {
+    var out = '<div class="race-group' + (extraClass ? ' ' + extraClass : '') + '">';
+    out += '<input type="hidden" id="' + hiddenId + '" value="' + defVal + '">';
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      var active = v === defVal;
       out += '<button type="button" class="race-btn' + (active ? ' active' : '') +
-             '" data-value="' + r + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-             r + '</button>';
+             '" data-value="' + v + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+             v + '</button>';
     }
     out += '</div>';
     return out;
@@ -659,9 +707,12 @@
           '<input id="n' + idx + '" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
         '</div>' +
         '<div class="field">' +
+          '<label>性别</label>' +
+          choiceGroupHtml('sex-group', 'g' + idx, '男', SEXES) +
+        '</div>' +
+        '<div class="field">' +
           '<label>种族</label>' +
-          '<input type="hidden" id="r' + idx + '" value="人族">' +
-          raceButtonsHtml('r' + idx) +
+          choiceGroupHtml('', 'r' + idx, '人族', RACES) +
         '</div>' +
       '</div>';
   }
@@ -730,7 +781,7 @@
   /* 1. 道侣契·同心 */
   function openTongxin() {
     openModal(tongxinHtml());
-    bindRaceGroups(modalEl);
+    bindChoiceGroups(modalEl);
     var form = document.getElementById('formTongxin');
     if (form) form.addEventListener('submit', submitTongxin);
   }
@@ -740,6 +791,8 @@
 
     var n1 = (document.getElementById('n1').value || '').trim();
     var n2 = (document.getElementById('n2').value || '').trim();
+    var sx1 = document.getElementById('g1').value;
+    var sx2 = document.getElementById('g2').value;
     var r1 = document.getElementById('r1').value;
     var r2 = document.getElementById('r2').value;
 
@@ -747,13 +800,15 @@
     if (!n2) { showToast('请输入乙方姓名'); return; }
     if (n1 === n2) { showToast('两位道侣姓名不能相同'); return; }
 
+    if (SEXES.indexOf(sx1) < 0) sx1 = '男';
+    if (SEXES.indexOf(sx2) < 0) sx2 = '男';
     if (RACES.indexOf(r1) < 0) r1 = '人族';
     if (RACES.indexOf(r2) < 0) r2 = '人族';
 
     records.push({
       id: uid(),
-      name1: n1, race1: r1,
-      name2: n2, race2: r2,
+      name1: n1, sex1: sx1, race1: r1,
+      name2: n2, sex2: sx2, race2: r2,
       status: '同心',
       time: Date.now()
     });
