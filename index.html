@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ff8fbc">
+<title>今天也没飞升·姻缘榜</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+                 "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #5b2b40;
+    background: linear-gradient(165deg, #fff6fa 0%, #ffe8f2 45%, #fff0f7 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 12px 12px 28px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body.no-scroll { overflow: hidden; }
+
+  .app { max-width: 720px; margin: 0 auto; }
+
+  /* ========== 头部 ========== */
+  .header {
+    text-align: center;
+    padding: 10px 6px 4px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #d94a86;
+    text-shadow: 0 1px 0 #ffffff;
+  }
+  .header .sub {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #c07a97;
+    letter-spacing: 0.5px;
+  }
+
+  /* ========== 按钮组 ========== */
+  .btn-group {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 16px 0 14px;
+  }
+  @media (min-width: 560px) {
+    .btn-group { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    box-shadow: 0 4px 12px rgba(233, 93, 153, .28);
+    touch-action: manipulation;
+  }
+  .btn:active { transform: translateY(1px) scale(.99); filter: brightness(.97); }
+  .btn:focus-visible { outline: 2px solid #ff5f9e; outline-offset: 2px; }
+
+  .btn-tongxin   { background: linear-gradient(135deg, #ffa4c9, #ff6fa5); }
+  .btn-shuangxiu { background: linear-gradient(135deg, #ff8fbc, #e94b8d); }
+  .btn-duanqi    { background: linear-gradient(135deg, #cba8ff, #9d78e6); }
+
+  /* ========== 信息栏 ========== */
+  .board {
+    background: rgba(255, 255, 255, .74);
+    border: 1px solid #ffd6e6;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 6px 20px rgba(233, 93, 153, .10);
+  }
+  .board-title {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    color: #d94a86;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #ffc3da;
+    letter-spacing: 0.5px;
+  }
+
+  .empty {
+    text-align: center;
+    color: #c99ab0;
+    padding: 26px 10px;
+    font-size: 13px;
+  }
+
+  .entry {
+    background: #fff;
+    border: 1px solid #ffd9e7;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(233, 93, 153, .06);
+  }
+  .entry:last-child { margin-bottom: 0; }
+
+  .entry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .badge {
+    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    color: #fff;
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge.tongxin   { background: linear-gradient(135deg, #ffa4c9, #ff6fa5); }
+  .badge.shuangxiu { background: linear-gradient(135deg, #ef5f9c, #c93c7a); }
+
+  .time {
+    font-size: 11px;
+    color: #b98aa3;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pair {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .person {
+    background: #fff6fa;
+    border: 1px solid #ffeaf3;
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .p-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #7a3355;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .race {
+    font-size: 11px;
+    font-weight: 400;
+    color: #c06a90;
+    background: #ffe4ef;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 5px;
+    white-space: nowrap;
+  }
+  .link {
+    text-align: center;
+    color: #ff7fb0;
+    font-size: 13px;
+    line-height: 1;
+    padding: 1px 0;
+  }
+
+  @media (min-width: 480px) {
+    .pair { flex-direction: row; align-items: stretch; }
+    .person { flex: 1 1 0; }
+    .link {
+      width: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+  }
+
+  /* ========== 底部说明 ========== */
+  .foot {
+    text-align: center;
+    font-size: 11px;
+    color: #c9a2b5;
+    margin: 14px 0 0;
+  }
+
+  /* ========== 弹窗 ========== */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(120, 60, 90, .35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .overlay.show { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 88vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #fff;
+    border: 1px solid #ffd6e6;
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(180, 60, 120, .28);
+    animation: pop .18s ease-out;
+  }
+  @keyframes pop {
+    from { transform: scale(.94); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px dashed #ffd0e2;
+    position: sticky;
+    top: 0;
+    background: #fff;
+    border-radius: 16px 16px 0 0;
+    z-index: 1;
+  }
+  .modal-head h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #d94a86;
+    letter-spacing: 0.5px;
+  }
+  .close-btn {
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    line-height: 1;
+    color: #cc8fae;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .close-btn:active { background: #ffeef5; }
+
+  .modal-body { padding: 14px; }
+
+  .person-block {
+    background: #fff7fb;
+    border: 1px solid #ffe3ee;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .block-title {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #c96a95;
+    letter-spacing: 0.5px;
+  }
+
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: #8f5a74;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    font-size: 13px;
+    font-family: inherit;
+    color: #5b2b40;
+    background: #fff;
+    border: 1px solid #ffc9de;
+    border-radius: 10px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus {
+    border-color: #ff7fb0;
+    box-shadow: 0 0 0 3px rgba(255, 127, 176, .15);
+  }
+  input[type="text"]::placeholder { color: #ddb8ca; }
+
+  /* ===== 种族四格按钮（按图片样式） ===== */
+  .race-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .race-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 4px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.4;
+    border-radius: 10px;
+    border: 1px solid #d8c3cc;
+    background: #ffffff;
+    color: #4a353d;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .race-btn:active { transform: scale(.98); }
+
+  .race-btn.active {
+    background: #f3b4c4;
+    border-color: #f3b4c4;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .race-btn:focus-visible {
+    outline: 2px solid #ff7fb0;
+    outline-offset: 2px;
+  }
+
+  .hint {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: #c08aa4;
+    line-height: 1.5;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn-cancel, .btn-ok {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s ease, filter .12s ease;
+    touch-action: manipulation;
+  }
+  .btn-cancel { background: #ffeef5; color: #b2638c; }
+  .btn-ok {
+    background: linear-gradient(135deg, #ffa4c9, #ff6fa5);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(233, 93, 153, .25);
+  }
+  .btn-cancel:active, .btn-ok:active { transform: translateY(1px) scale(.99); }
+
+  /* ========== 提示条 ========== */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 34px;
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(180, 60, 120, .93);
+    color: #fff;
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    max-width: 84vw;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 200;
+    box-shadow: 0 6px 18px rgba(180, 60, 120, .3);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <h1>今天也没飞升·姻缘榜</h1>
+    <p class="sub">三界姻缘，一榜尽录</p>
+  </header>
+
+  <div class="btn-group">
+    <button type="button" class="btn btn-tongxin"   id="btnTongxin">道侣契·同心</button>
+    <button type="button" class="btn btn-shuangxiu" id="btnShuangxiu">道侣契·双修</button>
+    <button type="button" class="btn btn-duanqi"    id="btnDuanqi">断契符</button>
+  </div>
+
+  <section class="board">
+    <h2 class="board-title">今天也没飞升·姻缘榜</h2>
+    <div class="list" id="list"></div>
+  </section>
+
+  <p class="foot">数据保存在本设备浏览器中，再次打开依然留存</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== 常量 ==================== */
+  var STORAGE_KEY = 'jintian_yinyuanbang_v1';
+  var RACES = ['人族', '妖族', '鬼族', '魔族'];
+
+  /* ==================== 状态 ==================== */
+  var records = [];
+  var toastTimer = null;
+
+  var listEl    = document.getElementById('list');
+  var overlayEl = document.getElementById('overlay');
+  var modalEl   = document.getElementById('modal');
+  var toastEl   = document.getElementById('toast');
+
+  /* ==================== 基础工具 ==================== */
+  function uid() {
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmtTime(t) {
+    var d = new Date(t);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+           ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2200);
+  }
+
+  /* ==================== 本地存储 ==================== */
+  var storageOK = (function () {
+    try {
+      var k = '__yyb_test__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  function loadRecords() {
+    records = [];
+    if (!storageOK) return;
+
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+    if (!raw) return;
+
+    var arr;
+    try { arr = JSON.parse(raw); } catch (e) { return; }
+    if (!Array.isArray(arr)) return;
+
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i];
+      if (!r || typeof r !== 'object') continue;
+      if (typeof r.name1 !== 'string' || typeof r.name2 !== 'string') continue;
+      if (!r.name1 || !r.name2) continue;
+
+      records.push({
+        id: (typeof r.id === 'string' && r.id) ? r.id : uid(),
+        name1: r.name1,
+        race1: RACES.indexOf(r.race1) >= 0 ? r.race1 : '人族',
+        name2: r.name2,
+        race2: RACES.indexOf(r.race2) >= 0 ? r.race2 : '人族',
+        status: r.status === '双修' ? '双修' : '同心',
+        time: (typeof r.time === 'number' && isFinite(r.time)) ? r.time : Date.now()
+      });
+    }
+  }
+
+  function persist() {
+    if (!storageOK) {
+      showToast('本地存储不可用，本次数据无法长期保存');
+      return;
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (e) {
+      showToast('保存失败：存储空间可能已满');
+    }
+  }
+
+  /* ==================== 渲染 ==================== */
+  function personEl(name, race) {
+    var box = el('div', 'person');
+
+    var nameRow = el('div', 'p-name');
+    nameRow.appendChild(document.createTextNode(name));
+    nameRow.appendChild(el('span', 'race', race));
+    box.appendChild(nameRow);
+
+    return box;
+  }
+
+  function entryEl(r) {
+    var wrap = el('div', 'entry');
+
+    var head = el('div', 'entry-head');
+    var isSX = r.status === '双修';
+    head.appendChild(el('span', 'badge ' + (isSX ? 'shuangxiu' : 'tongxin'),
+      isSX ? '道侣契·双修' : '道侣契·同心'));
+    head.appendChild(el('span', 'time', fmtTime(r.time)));
+    wrap.appendChild(head);
+
+    var pair = el('div', 'pair');
+    pair.appendChild(personEl(r.name1, r.race1));
+    pair.appendChild(el('div', 'link', '❤'));
+    pair.appendChild(personEl(r.name2, r.race2));
+    wrap.appendChild(pair);
+
+    return wrap;
+  }
+
+  function render() {
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+
+    if (records.length === 0) {
+      listEl.appendChild(el('div', 'empty', '姻缘榜空空如也，快去结下道侣契吧～'));
+      return;
+    }
+
+    /* 按录入时间排序：最新的在最上面 */
+    var sorted = records.slice().sort(function (a, b) { return b.time - a.time; });
+
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < sorted.length; i++) {
+      frag.appendChild(entryEl(sorted[i]));
+    }
+    listEl.appendChild(frag);
+  }
+
+  /* ==================== 弹窗 ==================== */
+  function openModal(html) {
+    modalEl.innerHTML = html;
+    overlayEl.classList.add('show');
+    document.body.classList.add('no-scroll');
+
+    var firstInput = modalEl.querySelector('input[type="text"]');
+    if (firstInput) {
+      try { firstInput.focus(); } catch (e) {}
+    }
+  }
+
+  function closeModal() {
+    overlayEl.classList.remove('show');
+    document.body.classList.remove('no-scroll');
+    modalEl.innerHTML = '';
+  }
+
+  overlayEl.addEventListener('click', function (e) {
+    if (e.target === overlayEl) closeModal();
+  });
+
+  modalEl.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('[data-close]')) closeModal();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlayEl.classList.contains('show')) closeModal();
+  });
+
+  /* ==================== 种族按钮绑定 ==================== */
+  function bindRaceGroups(container) {
+    var groups = container.querySelectorAll('.race-group');
+    for (var i = 0; i < groups.length; i++) {
+      (function (group) {
+        var hidden = group.querySelector('input[type="hidden"]');
+        var btns = group.querySelectorAll('.race-btn');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].addEventListener('click', function () {
+            for (var k = 0; k < btns.length; k++) {
+              btns[k].classList.remove('active');
+              btns[k].setAttribute('aria-pressed', 'false');
+            }
+            this.classList.add('active');
+            this.setAttribute('aria-pressed', 'true');
+            if (hidden) hidden.value = this.getAttribute('data-value');
+          });
+        }
+      })(groups[i]);
+    }
+  }
+
+  /* ==================== 表单模板 ==================== */
+  function raceButtonsHtml(groupKey) {
+    var out = '<div class="race-group" data-group="' + groupKey + '">';
+    for (var i = 0; i < RACES.length; i++) {
+      var r = RACES[i];
+      var active = i === 0;
+      out += '<button type="button" class="race-btn' + (active ? ' active' : '') +
+             '" data-value="' + r + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+             r + '</button>';
+    }
+    out += '</div>';
+    return out;
+  }
+
+  function personBlock(idx, label) {
+    return '' +
+      '<div class="person-block">' +
+        '<p class="block-title">' + label + '</p>' +
+        '<div class="field">' +
+          '<label for="n' + idx + '">姓名</label>' +
+          '<input id="n' + idx + '" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
+        '</div>' +
+        '<div class="field">' +
+          '<label>种族</label>' +
+          '<input type="hidden" id="r' + idx + '" value="人族">' +
+          raceButtonsHtml('r' + idx) +
+        '</div>' +
+      '</div>';
+  }
+
+  function tongxinHtml() {
+    return '' +
+      '<div class="modal-head">' +
+        '<h3>道侣契·同心</h3>' +
+        '<button type="button" class="close-btn" data-close>✕</button>' +
+      '</div>' +
+      '<form class="modal-body" id="formTongxin" novalidate>' +
+        personBlock(1, '甲方') +
+        personBlock(2, '乙方') +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn-cancel" data-close>取消</button>' +
+          '<button type="submit" class="btn-ok">录入姻缘榜</button>' +
+        '</div>' +
+      '</form>';
+  }
+
+  function shuangxiuHtml() {
+    return '' +
+      '<div class="modal-head">' +
+        '<h3>道侣契·双修</h3>' +
+        '<button type="button" class="close-btn" data-close>✕</button>' +
+      '</div>' +
+      '<form class="modal-body" id="formShuangxiu" novalidate>' +
+        '<div class="person-block">' +
+          '<p class="block-title">输入任意一方姓名</p>' +
+          '<div class="field">' +
+            '<label for="sname">姓名</label>' +
+            '<input id="sname" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
+          '</div>' +
+        '</div>' +
+        '<p class="hint">仅「道侣契·同心」状态可晋升为「道侣契·双修」</p>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn-cancel" data-close>取消</button>' +
+          '<button type="submit" class="btn-ok">晋升双修</button>' +
+        '</div>' +
+      '</form>';
+  }
+
+  function duanqiHtml() {
+    return '' +
+      '<div class="modal-head">' +
+        '<h3>断契符</h3>' +
+        '<button type="button" class="close-btn" data-close>✕</button>' +
+      '</div>' +
+      '<form class="modal-body" id="formDuanqi" novalidate>' +
+        '<div class="person-block">' +
+          '<p class="block-title">输入任意一方姓名</p>' +
+          '<div class="field">' +
+            '<label for="dname">姓名</label>' +
+            '<input id="dname" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
+          '</div>' +
+        '</div>' +
+        '<p class="hint">将解除该道侣契，并从姻缘榜中移除这条信息</p>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn-cancel" data-close>取消</button>' +
+          '<button type="submit" class="btn-ok">断契</button>' +
+        '</div>' +
+      '</form>';
+  }
+
+  /* ==================== 业务逻辑 ==================== */
+  /* 1. 道侣契·同心 */
+  function openTongxin() {
+    openModal(tongxinHtml());
+    bindRaceGroups(modalEl);
+    var form = document.getElementById('formTongxin');
+    if (form) form.addEventListener('submit', submitTongxin);
+  }
+
+  function submitTongxin(e) {
+    e.preventDefault();
+
+    var n1 = (document.getElementById('n1').value || '').trim();
+    var n2 = (document.getElementById('n2').value || '').trim();
+    var r1 = document.getElementById('r1').value;
+    var r2 = document.getElementById('r2').value;
+
+    if (!n1) { showToast('请输入甲方姓名'); return; }
+    if (!n2) { showToast('请输入乙方姓名'); return; }
+    if (n1 === n2) { showToast('两位道侣姓名不能相同'); return; }
+
+    if (RACES.indexOf(r1) < 0) r1 = '人族';
+    if (RACES.indexOf(r2) < 0) r2 = '人族';
+
+    records.push({
+      id: uid(),
+      name1: n1, race1: r1,
+      name2: n2, race2: r2,
+      status: '同心',
+      time: Date.now()
+    });
+
+    persist();
+    render();
+    closeModal();
+    showToast('已录入姻缘榜：' + n1 + ' ❤ ' + n2);
+  }
+
+  /* 2. 道侣契·双修 */
+  function openShuangxiu() {
+    openModal(shuangxiuHtml());
+    var form = document.getElementById('formShuangxiu');
+    if (form) form.addEventListener('submit', submitShuangxiu);
+  }
+
+  function findRecordByName(name) {
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].name1 === name || records[i].name2 === name) return records[i];
+    }
+    return null;
+  }
+
+  function submitShuangxiu(e) {
+    e.preventDefault();
+
+    var name = (document.getElementById('sname').value || '').trim();
+    if (!name) { showToast('请输入姓名'); return; }
+
+    var target = findRecordByName(name);
+    if (!target) {
+      showToast('姻缘榜中未找到「' + name + '」，无法晋升双修');
+      return;
+    }
+    if (target.status === '双修') {
+      showToast('「' + name + '」已是道侣契·双修状态');
+      return;
+    }
+
+    target.status = '双修';
+    persist();
+    render();
+    closeModal();
+    showToast('「' + target.name1 + '」与「' + target.name2 + '」已晋升为道侣契·双修');
+  }
+
+  /* 3. 断契符 */
+  function openDuanqi() {
+    openModal(duanqiHtml());
+    var form = document.getElementById('formDuanqi');
+    if (form) form.addEventListener('submit', submitDuanqi);
+  }
+
+  function submitDuanqi(e) {
+    e.preventDefault();
+
+    var name = (document.getElementById('dname').value || '').trim();
+    if (!name) { showToast('请输入姓名'); return; }
+
+    var idx = -1;
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].name1 === name || records[i].name2 === name) { idx = i; break; }
+    }
+
+    if (idx === -1) {
+      showToast('姻缘榜中未找到「' + name + '」');
+      return;
+    }
+
+    var removed = records[idx];
+    records.splice(idx, 1);
+
+    persist();
+    render();
+    closeModal();
+    showToast('已断契：' + removed.name1 + ' ✕ ' + removed.name2);
+  }
+
+  /* ==================== 初始化 ==================== */
+  function init() {
+    loadRecords();
+    render();
+
+    document.getElementById('btnTongxin').addEventListener('click', openTongxin);
+    document.getElementById('btnShuangxiu').addEventListener('click', openShuangxiu);
+    document.getElementById('btnDuanqi').addEventListener('click', openDuanqi);
+
+    window.addEventListener('storage', function (e) {
+      if (e && e.key === STORAGE_KEY) {
+        loadRecords();
+        render();
+      }
+    });
+
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) {
+        loadRecords();
+        render();
+      }
+    });
+
+    if (!storageOK) {
+      showToast('当前浏览器不支持本地存储，数据无法长期保存');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
