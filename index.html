@@ -196,6 +196,10 @@
     background: #ffe4ef;
     color: #c06a90;
   }
+  .tag.age {
+    background: #fff3e0;
+    color: #b26a00;
+  }
 
   .link {
     flex: 0 0 18px;
@@ -312,7 +316,14 @@
     margin-bottom: 6px;
   }
 
-  input[type="text"] {
+  .row2 {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+  }
+
+  input[type="text"],
+  input[type="number"] {
     width: 100%;
     font-size: 13px;
     font-family: inherit;
@@ -324,11 +335,19 @@
     outline: none;
     transition: border-color .15s, box-shadow .15s;
   }
-  input[type="text"]:focus {
+  input[type="text"]:focus,
+  input[type="number"]:focus {
     border-color: #ff7fb0;
     box-shadow: 0 0 0 3px rgba(255, 127, 176, .15);
   }
-  input[type="text"]::placeholder { color: #ddb8ca; }
+  input::placeholder { color: #ddb8ca; }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
 
   /* ===== 性别 / 种族 按钮组 ===== */
   .race-group {
@@ -509,6 +528,21 @@
     }, 2200);
   }
 
+  /* 解析年龄：必须是 >=0 的整数 */
+  function parseAge(s) {
+    if (s === '' || s === null || s === undefined) return null;
+    var v = Number(s);
+    if (!isFinite(v) || v < 0 || Math.floor(v) !== v) return null;
+    return v;
+  }
+
+  function safeAge(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    if (!isFinite(n) || n < 0) return null;
+    return Math.round(n);
+  }
+
   /* ==================== 本地存储 ==================== */
   var storageOK = (function () {
     try {
@@ -544,9 +578,11 @@
         name1: r.name1,
         sex1: SEXES.indexOf(r.sex1) >= 0 ? r.sex1 : '男',
         race1: RACES.indexOf(r.race1) >= 0 ? r.race1 : '人族',
+        age1: safeAge(r.age1),
         name2: r.name2,
         sex2: SEXES.indexOf(r.sex2) >= 0 ? r.sex2 : '男',
         race2: RACES.indexOf(r.race2) >= 0 ? r.race2 : '人族',
+        age2: safeAge(r.age2),
         status: r.status === '双修' ? '双修' : '同心',
         time: (typeof r.time === 'number' && isFinite(r.time)) ? r.time : Date.now()
       });
@@ -566,13 +602,16 @@
   }
 
   /* ==================== 渲染 ==================== */
-  function personEl(name, sex, race) {
+  function personEl(name, sex, race, age) {
     var box = el('div', 'person');
 
     var nameRow = el('div', 'p-name');
     nameRow.appendChild(el('span', 'p-name-text', name));
     nameRow.appendChild(el('span', 'tag sex', sex));
     nameRow.appendChild(el('span', 'tag race', race));
+    if (age !== null && age !== undefined) {
+      nameRow.appendChild(el('span', 'tag age', age + '岁'));
+    }
     box.appendChild(nameRow);
 
     return box;
@@ -589,9 +628,9 @@
     wrap.appendChild(head);
 
     var pair = el('div', 'pair');
-    pair.appendChild(personEl(r.name1, r.sex1, r.race1));
+    pair.appendChild(personEl(r.name1, r.sex1, r.race1, r.age1));
     pair.appendChild(el('div', 'link', '❤'));
-    pair.appendChild(personEl(r.name2, r.sex2, r.race2));
+    pair.appendChild(personEl(r.name2, r.sex2, r.race2, r.age2));
     wrap.appendChild(pair);
 
     return wrap;
@@ -702,9 +741,15 @@
     return '' +
       '<div class="person-block">' +
         '<p class="block-title">' + label + '</p>' +
-        '<div class="field">' +
-          '<label for="n' + idx + '">姓名</label>' +
-          '<input id="n' + idx + '" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
+        '<div class="row2">' +
+          '<div class="field">' +
+            '<label for="n' + idx + '">姓名</label>' +
+            '<input id="n' + idx + '" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="a' + idx + '">年龄</label>' +
+            '<input id="a' + idx + '" type="number" min="0" max="99999" step="1" inputmode="numeric" placeholder="请输入年龄">' +
+          '</div>' +
         '</div>' +
         '<div class="field">' +
           '<label>性别</label>' +
@@ -791,13 +836,17 @@
 
     var n1 = (document.getElementById('n1').value || '').trim();
     var n2 = (document.getElementById('n2').value || '').trim();
+    var a1 = parseAge((document.getElementById('a1').value || '').trim());
+    var a2 = parseAge((document.getElementById('a2').value || '').trim());
     var sx1 = document.getElementById('g1').value;
     var sx2 = document.getElementById('g2').value;
     var r1 = document.getElementById('r1').value;
     var r2 = document.getElementById('r2').value;
 
     if (!n1) { showToast('请输入甲方姓名'); return; }
+    if (a1 === null) { showToast('请输入甲方的年龄（非负整数）'); return; }
     if (!n2) { showToast('请输入乙方姓名'); return; }
+    if (a2 === null) { showToast('请输入乙方的年龄（非负整数）'); return; }
     if (n1 === n2) { showToast('两位道侣姓名不能相同'); return; }
 
     if (SEXES.indexOf(sx1) < 0) sx1 = '男';
@@ -807,8 +856,8 @@
 
     records.push({
       id: uid(),
-      name1: n1, sex1: sx1, race1: r1,
-      name2: n2, sex2: sx2, race2: r2,
+      name1: n1, sex1: sx1, race1: r1, age1: a1,
+      name2: n2, sex2: sx2, race2: r2, age2: a2,
       status: '同心',
       time: Date.now()
     });
