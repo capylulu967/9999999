@@ -52,12 +52,12 @@
   /* ========== 按钮组 ========== */
   .btn-group {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: 10px;
     margin: 16px 0 14px;
   }
-  @media (min-width: 560px) {
-    .btn-group { grid-template-columns: repeat(3, 1fr); }
+  @media (min-width: 600px) {
+    .btn-group { grid-template-columns: repeat(5, 1fr); }
   }
 
   .btn {
@@ -65,13 +65,13 @@
     -webkit-appearance: none;
     border: none;
     border-radius: 14px;
-    padding: 12px 10px;
-    font-size: 14px;
+    padding: 12px 6px;
+    font-size: 13.5px;
     font-family: inherit;
     font-weight: 600;
     color: #fff;
     cursor: pointer;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
     box-shadow: 0 4px 12px rgba(233, 93, 153, .28);
     touch-action: manipulation;
@@ -82,6 +82,8 @@
   .btn-tongxin   { background: linear-gradient(135deg, #ffa4c9, #ff6fa5); }
   .btn-shuangxiu { background: linear-gradient(135deg, #ff8fbc, #e94b8d); }
   .btn-duanqi    { background: linear-gradient(135deg, #cba8ff, #9d78e6); }
+  .btn-affinity  { background: linear-gradient(135deg, #ffc0d0, #f078a0); }
+  .btn-checkin   { background: linear-gradient(135deg, #ffb3d1, #ff5f9e); }
 
   /* ========== 信息栏 ========== */
   .board {
@@ -127,6 +129,13 @@
     margin-bottom: 8px;
   }
 
+  .entry-head-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
   .badge {
     font-size: 12px;
     padding: 2px 9px;
@@ -146,7 +155,26 @@
     flex-shrink: 0;
   }
 
-  /* ===== 双方同一行左右并排 ===== */
+  .card-checkin-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    background: linear-gradient(135deg, #ffa4c9, #ff6fa5);
+    color: #fff;
+    font-size: 11px;
+    font-family: inherit;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition: transform .1s ease, filter .1s ease;
+    box-shadow: 0 2px 6px rgba(233, 93, 153, .25);
+  }
+  .card-checkin-btn:active { transform: scale(.96); filter: brightness(.97); }
+
+  /* ===== 双方同一行左右并排 + 中间大心 ===== */
   .pair {
     display: flex;
     flex-direction: row;
@@ -161,6 +189,8 @@
     border: 1px solid #ffeaf3;
     border-radius: 10px;
     padding: 8px 8px;
+    display: flex;
+    align-items: center;
   }
 
   .p-name {
@@ -188,28 +218,42 @@
     border-radius: 999px;
     white-space: nowrap;
   }
-  .tag.sex {
-    background: #f3e6ff;
-    color: #8a5fb0;
-  }
-  .tag.race {
-    background: #ffe4ef;
-    color: #c06a90;
-  }
-  .tag.age {
-    background: #fff3e0;
-    color: #b26a00;
-  }
+  .tag.sex  { background: #f3e6ff; color: #8a5fb0; }
+  .tag.race { background: #ffe4ef; color: #c06a90; }
+  .tag.age  { background: #fff3e0; color: #b26a00; }
+  .tag.cult { background: #e8f7ee; color: #3a8a5f; }
 
-  .link {
-    flex: 0 0 18px;
-    width: 18px;
+  /* 中间大号半透明爱心 */
+  .heart-box {
+    flex: 0 0 56px;
+    width: 56px;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ff7fb0;
-    font-size: 13px;
-    line-height: 1;
+  }
+  .heart-svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 54px;
+    height: 54px;
+    transform: translate(-50%, -50%);
+    display: block;
+    pointer-events: none;
+  }
+  .heart-val {
+    position: relative;
+    z-index: 1;
+    margin-top: -5px;
+    max-width: 40px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #d94a86;
+    overflow-wrap: anywhere;
+    word-break: break-all;
   }
 
   @media (max-width: 420px) {
@@ -217,8 +261,71 @@
     .board { padding: 8px; }
     .entry { padding: 8px; }
     .person { padding: 7px 6px; }
-    .link { flex-basis: 14px; width: 14px; font-size: 12px; }
+    .heart-box { flex-basis: 48px; width: 48px; }
+    .heart-svg { width: 46px; height: 46px; }
+    .heart-val { font-size: 11px; max-width: 34px; margin-top: -4px; }
     .tag { font-size: 10px; padding: 1px 5px; }
+  }
+
+  /* ===== 打卡记录折叠区 ===== */
+  .checkin-section {
+    margin-top: 8px;
+    border-top: 1px dashed #ffd3e4;
+    padding-top: 6px;
+  }
+  .checkin-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    background: transparent;
+    color: #c96a95;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    touch-action: manipulation;
+  }
+  .checkin-toggle::before {
+    content: '▸';
+    display: inline-block;
+    transition: transform .15s ease;
+    color: #ff7fb0;
+    font-size: 11px;
+  }
+  .checkin-toggle[aria-expanded="true"]::before {
+    transform: rotate(90deg);
+  }
+  .checkin-list {
+    margin-top: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .checkin-list.show { display: flex; }
+
+  .checkin-item {
+    font-size: 12px;
+    color: #8f5a74;
+    background: #fff6fa;
+    border: 1px solid #ffeaf3;
+    border-radius: 8px;
+    padding: 5px 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .checkin-item .ci-time { color: #b98aa3; }
+  .checkin-item .ci-gain { color: #c93c7a; font-weight: 600; }
+
+  .checkin-empty {
+    font-size: 12px;
+    color: #c99ab0;
+    padding: 4px 0;
   }
 
   /* ========== 底部说明 ========== */
@@ -394,8 +501,66 @@
     outline-offset: 2px;
   }
 
+  /* ===== 姻缘值步进器 ===== */
+  .stepper {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: 42px;
+    border: 1px solid #e8c9d5;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .stepper input[type="number"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: none !important;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #5b2b40;
+    padding: 0 8px;
+    height: 100%;
+  }
+  .stepper-btn {
+    flex: 0 0 48px;
+    width: 48px;
+    border: none;
+    background: #f4bfce;
+    color: #5b2b40;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s ease, transform .08s ease;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .stepper-btn:active { background: #eeaabb; transform: scale(.97); }
+
+  .match-info {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #a9718c;
+    background: #fff6fa;
+    border: 1px dashed #ffd3e4;
+    border-radius: 10px;
+    padding: 7px 10px;
+    line-height: 1.5;
+  }
+  .match-info strong { color: #c93c7a; }
+  .match-info.warn { color: #c96a3a; border-color: #ffd8b8; background: #fff8f0; }
+  .match-info.ok   { color: #3a8a5f; border-color: #bfe8d0; background: #f2fbf6; }
+
   .hint {
-    margin: 0 0 4px;
+    margin: 6px 0 0;
     font-size: 12px;
     color: #c08aa4;
     line-height: 1.5;
@@ -430,19 +595,19 @@
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 34px;
-    transform: translateX(-50%) translateY(12px);
-    background: rgba(180, 60, 120, .93);
+    top: 18px;
+    transform: translateX(-50%) translateY(-12px);
+    background: rgba(180, 60, 120, .95);
     color: #fff;
     font-size: 13px;
     padding: 9px 16px;
     border-radius: 999px;
-    max-width: 84vw;
+    max-width: 88vw;
     text-align: center;
     opacity: 0;
     pointer-events: none;
     transition: opacity .2s ease, transform .2s ease;
-    z-index: 200;
+    z-index: 300;
     box-shadow: 0 6px 18px rgba(180, 60, 120, .3);
   }
   .toast.show {
@@ -463,6 +628,8 @@
     <button type="button" class="btn btn-tongxin"   id="btnTongxin">道侣契·同心</button>
     <button type="button" class="btn btn-shuangxiu" id="btnShuangxiu">道侣契·双修</button>
     <button type="button" class="btn btn-duanqi"    id="btnDuanqi">断契符</button>
+    <button type="button" class="btn btn-affinity"  id="btnAffinity">姻缘值变更</button>
+    <button type="button" class="btn btn-checkin"   id="btnCheckin">双修打卡</button>
   </div>
 
   <section class="board">
@@ -470,7 +637,10 @@
     <div class="list" id="list"></div>
   </section>
 
-  <p class="foot">排序：道侣契·双修在前，道侣契·同心在后；同等级先录入的在上<br>数据保存在本设备浏览器中，再次打开依然留存</p>
+  <p class="foot">
+    排序：按姻缘值从高到低；姻缘值相同则道侣契·双修在前，再按先录入的在上<br>
+    双修打卡每日一次，姻缘值满 100 可打卡；数据保存在本设备浏览器中
+  </p>
 </div>
 
 <div class="overlay" id="overlay">
@@ -492,6 +662,7 @@
   /* ==================== 状态 ==================== */
   var records = [];
   var toastTimer = null;
+  var expandedCheckins = {};   /* id -> true 表示打卡记录展开 */
 
   var listEl    = document.getElementById('list');
   var overlayEl = document.getElementById('overlay');
@@ -519,20 +690,40 @@
            ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function dateStr(t) {
+    var d = new Date(t);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.classList.remove('show');
-    }, 2200);
+    }, 2600);
   }
 
-  /* 解析年龄：必须是 >=0 的整数 */
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* 解析年龄：选填；填了就必须是 >=0 的整数，不填返回 null；非法返回 NaN */
   function parseAge(s) {
     if (s === '' || s === null || s === undefined) return null;
     var v = Number(s);
-    if (!isFinite(v) || v < 0 || Math.floor(v) !== v) return null;
+    if (!isFinite(v) || v < 0 || Math.floor(v) !== v) return NaN;
     return v;
   }
 
@@ -541,6 +732,48 @@
     var n = Number(v);
     if (!isFinite(n) || n < 0) return null;
     return Math.round(n);
+  }
+
+  function safeAffinity(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.round(n);
+  }
+
+  function safeCult(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.round(n);
+  }
+
+  function safeCheckins(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      var c = v[i];
+      if (!c || typeof c !== 'object') continue;
+      var gainPer = safeAffinity(c.gainPer);
+      if (gainPer <= 0) continue;
+      var time = (typeof c.time === 'number' && isFinite(c.time)) ? c.time : Date.now();
+      var date = (typeof c.date === 'string' && c.date) ? c.date : dateStr(time);
+      out.push({ date: date, time: time, gainPer: gainPer });
+    }
+    out.sort(function (a, b) { return b.time - a.time; });
+    return out;
+  }
+
+  /*
+    姻缘值阶段计算：
+    100-130 各 +10
+    130-160 各 +15
+    160-190 各 +20
+    ... 每 30 姻缘值一档，每档每人 +5 修为递增
+    低于 100 无法打卡
+  */
+  function calcGain(affinity) {
+    var aff = safeAffinity(affinity);
+    if (aff < 100) return 0;
+    return 10 + Math.floor((aff - 100) / 30) * 5;
   }
 
   /* ==================== 本地存储 ==================== */
@@ -579,30 +812,31 @@
         sex1: SEXES.indexOf(r.sex1) >= 0 ? r.sex1 : '男',
         race1: RACES.indexOf(r.race1) >= 0 ? r.race1 : '人族',
         age1: safeAge(r.age1),
+        cult1: safeCult(r.cult1),
         name2: r.name2,
         sex2: SEXES.indexOf(r.sex2) >= 0 ? r.sex2 : '男',
         race2: RACES.indexOf(r.race2) >= 0 ? r.race2 : '人族',
         age2: safeAge(r.age2),
+        cult2: safeCult(r.cult2),
+        affinity: safeAffinity(r.affinity),
         status: r.status === '双修' ? '双修' : '同心',
-        time: (typeof r.time === 'number' && isFinite(r.time)) ? r.time : Date.now()
+        time: (typeof r.time === 'number' && isFinite(r.time)) ? r.time : Date.now(),
+        checkins: safeCheckins(r.checkins)
       });
     }
   }
 
   function persist() {
-    if (!storageOK) {
-      showToast('本地存储不可用，本次数据无法长期保存');
-      return;
-    }
+    if (!storageOK) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     } catch (e) {
-      showToast('保存失败：存储空间可能已满');
+      /* 存储失败不阻塞当前页面使用 */
     }
   }
 
   /* ==================== 渲染 ==================== */
-  function personEl(name, sex, race, age) {
+  function personEl(name, sex, race, age, cult) {
     var box = el('div', 'person');
 
     var nameRow = el('div', 'p-name');
@@ -612,9 +846,68 @@
     if (age !== null && age !== undefined) {
       nameRow.appendChild(el('span', 'tag age', age + '岁'));
     }
+    nameRow.appendChild(el('span', 'tag cult', '修为 ' + safeCult(cult)));
     box.appendChild(nameRow);
 
     return box;
+  }
+
+  function heartEl(affinity) {
+    var box = el('div', 'heart-box');
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'heart-svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('aria-hidden', 'true');
+
+    var path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M50 88 C50 88 10 58 10 31 C10 15 23 6 36 6 C44 6 48 11 50 17 C52 11 56 6 64 6 C77 6 90 15 90 31 C90 58 50 88 50 88 Z');
+    path.setAttribute('fill', 'rgba(255, 127, 176, 0.16)');
+    path.setAttribute('stroke', 'rgba(255, 127, 176, 0.85)');
+    path.setAttribute('stroke-width', '4');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+
+    box.appendChild(svg);
+    box.appendChild(el('span', 'heart-val', String(safeAffinity(affinity))));
+
+    return box;
+  }
+
+  function checkinSectionEl(r) {
+    var count = r.checkins.length;
+    var expanded = !!expandedCheckins[r.id];
+
+    var section = el('div', 'checkin-section');
+
+    var toggle = el('button', 'checkin-toggle',
+      (expanded ? '收起打卡记录' : '展开打卡记录') + ' (' + count + ')');
+    toggle.type = 'button';
+    toggle.setAttribute('data-id', r.id);
+    toggle.setAttribute('data-count', String(count));
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    section.appendChild(toggle);
+
+    var listDiv = el('div', 'checkin-list' + (expanded ? ' show' : ''));
+    listDiv.id = 'ci-' + r.id;
+
+    if (count === 0) {
+      listDiv.appendChild(el('div', 'checkin-empty', '暂无打卡记录'));
+    } else {
+      /* 已按时间倒序 */
+      for (var i = 0; i < r.checkins.length; i++) {
+        var c = r.checkins[i];
+        var item = el('div', 'checkin-item');
+        item.appendChild(el('span', 'ci-time', fmtTime(c.time)));
+        item.appendChild(el('span', 'ci-gain',
+          '双方各 +' + c.gainPer + ' 修为（共 +' + (c.gainPer * 2) + '）'));
+        listDiv.appendChild(item);
+      }
+    }
+
+    section.appendChild(listDiv);
+    return section;
   }
 
   function entryEl(r) {
@@ -624,14 +917,27 @@
     var isSX = r.status === '双修';
     head.appendChild(el('span', 'badge ' + (isSX ? 'shuangxiu' : 'tongxin'),
       isSX ? '道侣契·双修' : '道侣契·同心'));
-    head.appendChild(el('span', 'time', fmtTime(r.time)));
+
+    var right = el('div', 'entry-head-right');
+    if (isSX) {
+      var ckBtn = el('button', 'card-checkin-btn', '打卡');
+      ckBtn.type = 'button';
+      ckBtn.setAttribute('data-id', r.id);
+      right.appendChild(ckBtn);
+    }
+    right.appendChild(el('span', 'time', fmtTime(r.time)));
+    head.appendChild(right);
     wrap.appendChild(head);
 
     var pair = el('div', 'pair');
-    pair.appendChild(personEl(r.name1, r.sex1, r.race1, r.age1));
-    pair.appendChild(el('div', 'link', '❤'));
-    pair.appendChild(personEl(r.name2, r.sex2, r.race2, r.age2));
+    pair.appendChild(personEl(r.name1, r.sex1, r.race1, r.age1, r.cult1));
+    pair.appendChild(heartEl(r.affinity));
+    pair.appendChild(personEl(r.name2, r.sex2, r.race2, r.age2, r.cult2));
     wrap.appendChild(pair);
+
+    if (isSX) {
+      wrap.appendChild(checkinSectionEl(r));
+    }
 
     return wrap;
   }
@@ -646,14 +952,15 @@
 
     /*
       排序规则：
-      1. 先按道侣等级：道侣契·双修 > 道侣契·同心（高等级在前）
-      2. 同一等级按录入时间升序：先录入的在上
-      3. 时间相同则保持原始顺序，保证稳定
+      1. 姻缘值从高到低
+      2. 姻缘值相同：道侣契·双修在前，道侣契·同心在后
+      3. 再相同：按录入时间升序（先录入的在上）
     */
     var sorted = records
       .map(function (r, i) { return { r: r, i: i }; })
       .sort(function (A, B) {
         var a = A.r, b = B.r;
+        if (a.affinity !== b.affinity) return b.affinity - a.affinity;
         var la = LEVEL[a.status] || 0;
         var lb = LEVEL[b.status] || 0;
         if (la !== lb) return lb - la;
@@ -667,6 +974,49 @@
       frag.appendChild(entryEl(sorted[i]));
     }
     listEl.appendChild(frag);
+  }
+
+  /* 卡片内打卡按钮 / 折叠按钮 —— 事件委托 */
+  listEl.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var ckBtn = t.closest('.card-checkin-btn');
+    if (ckBtn) {
+      var id = ckBtn.getAttribute('data-id');
+      var rec = findRecordById(id);
+      if (rec) openCheckin(rec.name1);
+      return;
+    }
+
+    var toggle = t.closest('.checkin-toggle');
+    if (toggle) {
+      var tid = toggle.getAttribute('data-id');
+      var count = toggle.getAttribute('data-count') || '0';
+      var listDiv = document.getElementById('ci-' + tid);
+      var willExpand = !expandedCheckins[tid];
+      expandedCheckins[tid] = willExpand;
+
+      if (listDiv) {
+        listDiv.classList.toggle('show', willExpand);
+      }
+      toggle.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+      toggle.textContent = (willExpand ? '收起打卡记录' : '展开打卡记录') + ' (' + count + ')';
+    }
+  });
+
+  function findRecordById(id) {
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].id === id) return records[i];
+    }
+    return null;
+  }
+
+  function findRecordByName(name) {
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].name1 === name || records[i].name2 === name) return records[i];
+    }
+    return null;
   }
 
   /* ==================== 弹窗 ==================== */
@@ -699,6 +1049,18 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && overlayEl.classList.contains('show')) closeModal();
   });
+
+  function bindEnterSubmit(container, submitFn) {
+    var inputs = container.querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+          e.preventDefault();
+          submitFn();
+        }
+      });
+    }
+  }
 
   /* ==================== 选项按钮绑定 ==================== */
   function bindChoiceGroups(container) {
@@ -747,8 +1109,8 @@
             '<input id="n' + idx + '" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
           '</div>' +
           '<div class="field">' +
-            '<label for="a' + idx + '">年龄</label>' +
-            '<input id="a' + idx + '" type="number" min="0" max="99999" step="1" inputmode="numeric" placeholder="请输入年龄">' +
+            '<label for="a' + idx + '">年龄（选填）</label>' +
+            '<input id="a' + idx + '" type="number" min="0" max="99999" step="1" inputmode="numeric" placeholder="选填">' +
           '</div>' +
         '</div>' +
         '<div class="field">' +
@@ -768,14 +1130,14 @@
         '<h3>道侣契·同心</h3>' +
         '<button type="button" class="close-btn" data-close>✕</button>' +
       '</div>' +
-      '<form class="modal-body" id="formTongxin" novalidate>' +
+      '<div class="modal-body" id="formTongxin">' +
         personBlock(1, '甲方') +
         personBlock(2, '乙方') +
         '<div class="modal-actions">' +
           '<button type="button" class="btn-cancel" data-close>取消</button>' +
-          '<button type="submit" class="btn-ok">录入姻缘榜</button>' +
+          '<button type="button" class="btn-ok" id="okTongxin">录入姻缘榜</button>' +
         '</div>' +
-      '</form>';
+      '</div>';
   }
 
   function shuangxiuHtml() {
@@ -784,7 +1146,7 @@
         '<h3>道侣契·双修</h3>' +
         '<button type="button" class="close-btn" data-close>✕</button>' +
       '</div>' +
-      '<form class="modal-body" id="formShuangxiu" novalidate>' +
+      '<div class="modal-body" id="formShuangxiu">' +
         '<div class="person-block">' +
           '<p class="block-title">输入任意一方姓名</p>' +
           '<div class="field">' +
@@ -795,9 +1157,9 @@
         '<p class="hint">仅「道侣契·同心」状态可晋升为「道侣契·双修」</p>' +
         '<div class="modal-actions">' +
           '<button type="button" class="btn-cancel" data-close>取消</button>' +
-          '<button type="submit" class="btn-ok">晋升双修</button>' +
+          '<button type="button" class="btn-ok" id="okShuangxiu">晋升双修</button>' +
         '</div>' +
-      '</form>';
+      '</div>';
   }
 
   function duanqiHtml() {
@@ -806,7 +1168,7 @@
         '<h3>断契符</h3>' +
         '<button type="button" class="close-btn" data-close>✕</button>' +
       '</div>' +
-      '<form class="modal-body" id="formDuanqi" novalidate>' +
+      '<div class="modal-body" id="formDuanqi">' +
         '<div class="person-block">' +
           '<p class="block-title">输入任意一方姓名</p>' +
           '<div class="field">' +
@@ -817,9 +1179,62 @@
         '<p class="hint">将解除该道侣契，并从姻缘榜中移除这条信息</p>' +
         '<div class="modal-actions">' +
           '<button type="button" class="btn-cancel" data-close>取消</button>' +
-          '<button type="submit" class="btn-ok">断契</button>' +
+          '<button type="button" class="btn-ok" id="okDuanqi">断契</button>' +
         '</div>' +
-      '</form>';
+      '</div>';
+  }
+
+  function affinityHtml() {
+    return '' +
+      '<div class="modal-head">' +
+        '<h3>姻缘值变更</h3>' +
+        '<button type="button" class="close-btn" data-close>✕</button>' +
+      '</div>' +
+      '<div class="modal-body" id="formAffinity">' +
+        '<div class="person-block">' +
+          '<p class="block-title">输入任意一方姓名</p>' +
+          '<div class="field">' +
+            '<label for="vname">姓名</label>' +
+            '<input id="vname" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
+          '</div>' +
+          '<div class="match-info" id="matchInfo">请输入姓名以查看当前姻缘值</div>' +
+        '</div>' +
+        '<div class="person-block">' +
+          '<p class="block-title">增加姻缘值</p>' +
+          '<div class="stepper">' +
+            '<input id="vamount" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="增加的姻缘值">' +
+            '<button type="button" class="stepper-btn" id="vplus" aria-label="增加">+</button>' +
+          '</div>' +
+          '<p class="hint">输入正数或点击右侧 + 增加（只能增加）</p>' +
+        '</div>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn-cancel" data-close>取消</button>' +
+          '<button type="button" class="btn-ok" id="okAffinity">确认增加</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function checkinHtml() {
+    return '' +
+      '<div class="modal-head">' +
+        '<h3>双修打卡</h3>' +
+        '<button type="button" class="close-btn" data-close>✕</button>' +
+      '</div>' +
+      '<div class="modal-body" id="formCheckin">' +
+        '<div class="person-block">' +
+          '<p class="block-title">输入任意一方姓名</p>' +
+          '<div class="field">' +
+            '<label for="cname">姓名</label>' +
+            '<input id="cname" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
+          '</div>' +
+          '<div class="match-info" id="checkinInfo">请输入姓名以查看打卡信息</div>' +
+        '</div>' +
+        '<p class="hint">每天每对双修道侣只能打卡一次；姻缘值 100 起可打卡，每 30 姻缘值提升一档修为（双方各加）。</p>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn-cancel" data-close>取消</button>' +
+          '<button type="button" class="btn-ok" id="okCheckin">确认打卡</button>' +
+        '</div>' +
+      '</div>';
   }
 
   /* ==================== 业务逻辑 ==================== */
@@ -827,26 +1242,31 @@
   function openTongxin() {
     openModal(tongxinHtml());
     bindChoiceGroups(modalEl);
-    var form = document.getElementById('formTongxin');
-    if (form) form.addEventListener('submit', submitTongxin);
+    bindEnterSubmit(modalEl, submitTongxin);
+    var okBtn = document.getElementById('okTongxin');
+    if (okBtn) okBtn.addEventListener('click', submitTongxin);
   }
 
-  function submitTongxin(e) {
-    e.preventDefault();
+  function submitTongxin() {
+    var n1El = document.getElementById('n1');
+    var n2El = document.getElementById('n2');
+    var a1El = document.getElementById('a1');
+    var a2El = document.getElementById('a2');
+    if (!n1El || !n2El) return;
 
-    var n1 = (document.getElementById('n1').value || '').trim();
-    var n2 = (document.getElementById('n2').value || '').trim();
-    var a1 = parseAge((document.getElementById('a1').value || '').trim());
-    var a2 = parseAge((document.getElementById('a2').value || '').trim());
+    var n1 = (n1El.value || '').trim();
+    var n2 = (n2El.value || '').trim();
+    var a1 = parseAge((a1El.value || '').trim());
+    var a2 = parseAge((a2El.value || '').trim());
     var sx1 = document.getElementById('g1').value;
     var sx2 = document.getElementById('g2').value;
     var r1 = document.getElementById('r1').value;
     var r2 = document.getElementById('r2').value;
 
     if (!n1) { showToast('请输入甲方姓名'); return; }
-    if (a1 === null) { showToast('请输入甲方的年龄（非负整数）'); return; }
+    if (isNaN(a1)) { showToast('甲方年龄需为非负整数（或留空）'); return; }
     if (!n2) { showToast('请输入乙方姓名'); return; }
-    if (a2 === null) { showToast('请输入乙方的年龄（非负整数）'); return; }
+    if (isNaN(a2)) { showToast('乙方年龄需为非负整数（或留空）'); return; }
     if (n1 === n2) { showToast('两位道侣姓名不能相同'); return; }
 
     if (SEXES.indexOf(sx1) < 0) sx1 = '男';
@@ -856,36 +1276,32 @@
 
     records.push({
       id: uid(),
-      name1: n1, sex1: sx1, race1: r1, age1: a1,
-      name2: n2, sex2: sx2, race2: r2, age2: a2,
+      name1: n1, sex1: sx1, race1: r1, age1: a1, cult1: 0,
+      name2: n2, sex2: sx2, race2: r2, age2: a2, cult2: 0,
+      affinity: 0,
       status: '同心',
-      time: Date.now()
+      time: Date.now(),
+      checkins: []
     });
 
     persist();
     render();
     closeModal();
-    showToast('已录入姻缘榜：' + n1 + ' ❤ ' + n2);
+    showToast('已录入姻缘榜：' + n1 + ' ❤ ' + n2 + '（姻缘值 0）');
   }
 
   /* 2. 道侣契·双修 */
   function openShuangxiu() {
     openModal(shuangxiuHtml());
-    var form = document.getElementById('formShuangxiu');
-    if (form) form.addEventListener('submit', submitShuangxiu);
+    bindEnterSubmit(modalEl, submitShuangxiu);
+    var okBtn = document.getElementById('okShuangxiu');
+    if (okBtn) okBtn.addEventListener('click', submitShuangxiu);
   }
 
-  function findRecordByName(name) {
-    for (var i = 0; i < records.length; i++) {
-      if (records[i].name1 === name || records[i].name2 === name) return records[i];
-    }
-    return null;
-  }
-
-  function submitShuangxiu(e) {
-    e.preventDefault();
-
-    var name = (document.getElementById('sname').value || '').trim();
+  function submitShuangxiu() {
+    var elName = document.getElementById('sname');
+    if (!elName) return;
+    var name = (elName.value || '').trim();
     if (!name) { showToast('请输入姓名'); return; }
 
     var target = findRecordByName(name);
@@ -908,14 +1324,15 @@
   /* 3. 断契符 */
   function openDuanqi() {
     openModal(duanqiHtml());
-    var form = document.getElementById('formDuanqi');
-    if (form) form.addEventListener('submit', submitDuanqi);
+    bindEnterSubmit(modalEl, submitDuanqi);
+    var okBtn = document.getElementById('okDuanqi');
+    if (okBtn) okBtn.addEventListener('click', submitDuanqi);
   }
 
-  function submitDuanqi(e) {
-    e.preventDefault();
-
-    var name = (document.getElementById('dname').value || '').trim();
+  function submitDuanqi() {
+    var elName = document.getElementById('dname');
+    if (!elName) return;
+    var name = (elName.value || '').trim();
     if (!name) { showToast('请输入姓名'); return; }
 
     var idx = -1;
@@ -930,11 +1347,202 @@
 
     var removed = records[idx];
     records.splice(idx, 1);
+    delete expandedCheckins[removed.id];
 
     persist();
     render();
     closeModal();
     showToast('已断契：' + removed.name1 + ' ✕ ' + removed.name2);
+  }
+
+  /* 4. 姻缘值变更（只能增加） */
+  function openAffinity() {
+    openModal(affinityHtml());
+
+    var nameInput = document.getElementById('vname');
+    var matchInfo = document.getElementById('matchInfo');
+    var amountInput = document.getElementById('vamount');
+    var plusBtn = document.getElementById('vplus');
+    var okBtn = document.getElementById('okAffinity');
+
+    function updateMatchInfo() {
+      var name = (nameInput.value || '').trim();
+      if (!name) {
+        matchInfo.textContent = '请输入姓名以查看当前姻缘值';
+        return;
+      }
+      var target = findRecordByName(name);
+      if (!target) {
+        matchInfo.textContent = '未找到「' + name + '」的记录';
+        return;
+      }
+      matchInfo.innerHTML = '当前道侣：<strong>' + escapeHtml(target.name1) +
+        ' ❤ ' + escapeHtml(target.name2) + '</strong>　姻缘值：<strong>' +
+        safeAffinity(target.affinity) + '</strong>';
+    }
+
+    nameInput.addEventListener('input', updateMatchInfo);
+
+    plusBtn.addEventListener('click', function () {
+      var cur = Number(amountInput.value);
+      if (!isFinite(cur) || cur < 0 || Math.floor(cur) !== cur) cur = 0;
+      amountInput.value = String(cur + 1);
+    });
+
+    bindEnterSubmit(modalEl, submitAffinity);
+    if (okBtn) okBtn.addEventListener('click', submitAffinity);
+  }
+
+  function submitAffinity() {
+    var elName = document.getElementById('vname');
+    var elAmt = document.getElementById('vamount');
+    if (!elName || !elAmt) return;
+
+    var name = (elName.value || '').trim();
+    if (!name) { showToast('请输入姓名'); return; }
+
+    var target = findRecordByName(name);
+    if (!target) {
+      showToast('姻缘榜中未找到「' + name + '」');
+      return;
+    }
+
+    var raw = (elAmt.value || '').trim();
+    var amount = Number(raw);
+    if (!isFinite(amount) || amount <= 0 || Math.floor(amount) !== amount) {
+      showToast('请输入大于 0 的整数');
+      return;
+    }
+
+    target.affinity = safeAffinity(target.affinity) + amount;
+    persist();
+    render();
+    closeModal();
+    showToast('「' + target.name1 + ' ❤ ' + target.name2 + '」姻缘值 +' +
+      amount + '，当前 ' + target.affinity);
+  }
+
+  /* 5. 双修打卡 */
+  function openCheckin(prefillName) {
+    openModal(checkinHtml());
+
+    var nameInput = document.getElementById('cname');
+    var infoEl = document.getElementById('checkinInfo');
+    var okBtn = document.getElementById('okCheckin');
+
+    function updateInfo() {
+      var name = (nameInput.value || '').trim();
+      infoEl.className = 'match-info';
+
+      if (!name) {
+        infoEl.textContent = '请输入姓名以查看打卡信息';
+        return;
+      }
+
+      var target = findRecordByName(name);
+      if (!target) {
+        infoEl.textContent = '未找到「' + name + '」的记录';
+        infoEl.classList.add('warn');
+        return;
+      }
+
+      var today = todayStr();
+      var todayCheck = null;
+      for (var i = 0; i < target.checkins.length; i++) {
+        if (target.checkins[i].date === today) { todayCheck = target.checkins[i]; break; }
+      }
+
+      if (target.status !== '双修') {
+        infoEl.textContent = '该道侣当前为「道侣契·同心」，仅道侣契·双修可打卡';
+        infoEl.classList.add('warn');
+        return;
+      }
+
+      var aff = safeAffinity(target.affinity);
+      var gain = calcGain(aff);
+
+      var base = '道侣：<strong>' + escapeHtml(target.name1) + ' ❤ ' +
+        escapeHtml(target.name2) + '</strong>　当前姻缘值：<strong>' + aff + '</strong>';
+
+      if (todayCheck) {
+        infoEl.innerHTML = base + '<br>今日已打卡：双方各 +' + todayCheck.gainPer +
+          ' 修为（共 +' + (todayCheck.gainPer * 2) + '）';
+        infoEl.classList.add('warn');
+        return;
+      }
+
+      if (aff < 100) {
+        infoEl.innerHTML = base + '<br>姻缘值不足 100，暂不可打卡';
+        infoEl.classList.add('warn');
+        return;
+      }
+
+      infoEl.innerHTML = base + '<br>今日可打卡：双方各 +' + gain +
+        ' 修为（共 +' + (gain * 2) + '）';
+      infoEl.classList.add('ok');
+    }
+
+    nameInput.addEventListener('input', updateInfo);
+
+    if (prefillName) {
+      nameInput.value = prefillName;
+      updateInfo();
+    }
+
+    bindEnterSubmit(modalEl, submitCheckin);
+    if (okBtn) okBtn.addEventListener('click', submitCheckin);
+  }
+
+  function submitCheckin() {
+    var elName = document.getElementById('cname');
+    if (!elName) return;
+
+    var name = (elName.value || '').trim();
+    if (!name) { showToast('请输入姓名'); return; }
+
+    var target = findRecordByName(name);
+    if (!target) {
+      showToast('姻缘榜中未找到「' + name + '」');
+      return;
+    }
+
+    if (target.status !== '双修') {
+      showToast('仅道侣契·双修状态可打卡');
+      return;
+    }
+
+    var today = todayStr();
+    for (var i = 0; i < target.checkins.length; i++) {
+      if (target.checkins[i].date === today) {
+        showToast('今日已打卡，明天再来');
+        return;
+      }
+    }
+
+    var aff = safeAffinity(target.affinity);
+    if (aff < 100) {
+      showToast('姻缘值不足 100，暂不可打卡');
+      return;
+    }
+
+    var gain = calcGain(aff);
+    if (gain <= 0) {
+      showToast('暂不可打卡');
+      return;
+    }
+
+    target.cult1 = safeCult(target.cult1) + gain;
+    target.cult2 = safeCult(target.cult2) + gain;
+    target.checkins.unshift({
+      date: today,
+      time: Date.now(),
+      gainPer: gain
+    });
+
+    persist();
+    render();
+    closeModal();
+    showToast('打卡成功：双方各 +' + gain + ' 修为（共 +' + (gain * 2) + '）');
   }
 
   /* ==================== 初始化 ==================== */
@@ -945,6 +1553,10 @@
     document.getElementById('btnTongxin').addEventListener('click', openTongxin);
     document.getElementById('btnShuangxiu').addEventListener('click', openShuangxiu);
     document.getElementById('btnDuanqi').addEventListener('click', openDuanqi);
+    document.getElementById('btnAffinity').addEventListener('click', openAffinity);
+    document.getElementById('btnCheckin').addEventListener('click', function () {
+      openCheckin('');
+    });
 
     window.addEventListener('storage', function (e) {
       if (e && e.key === STORAGE_KEY) {
@@ -961,7 +1573,7 @@
     });
 
     if (!storageOK) {
-      showToast('当前浏览器不支持本地存储，数据无法长期保存');
+      showToast('预览环境禁用了本地存储，本次录入仅在当前页面有效');
     }
   }
 
