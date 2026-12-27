@@ -221,7 +221,6 @@
   .tag.sex  { background: #f3e6ff; color: #8a5fb0; }
   .tag.race { background: #ffe4ef; color: #c06a90; }
   .tag.age  { background: #fff3e0; color: #b26a00; }
-  .tag.cult { background: #e8f7ee; color: #3a8a5f; }
 
   /* 中间大号半透明爱心 */
   .heart-box {
@@ -719,7 +718,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  /* 解析年龄：选填；填了就必须是 >=0 的整数，不填返回 null；非法返回 NaN */
+  /* 解析年龄：必填；必须是 >=0 的整数 */
   function parseAge(s) {
     if (s === '' || s === null || s === undefined) return null;
     var v = Number(s);
@@ -836,7 +835,7 @@
   }
 
   /* ==================== 渲染 ==================== */
-  function personEl(name, sex, race, age, cult) {
+  function personEl(name, sex, race, age) {
     var box = el('div', 'person');
 
     var nameRow = el('div', 'p-name');
@@ -846,7 +845,7 @@
     if (age !== null && age !== undefined) {
       nameRow.appendChild(el('span', 'tag age', age + '岁'));
     }
-    nameRow.appendChild(el('span', 'tag cult', '修为 ' + safeCult(cult)));
+    /* 不再显示修为标签 */
     box.appendChild(nameRow);
 
     return box;
@@ -930,9 +929,9 @@
     wrap.appendChild(head);
 
     var pair = el('div', 'pair');
-    pair.appendChild(personEl(r.name1, r.sex1, r.race1, r.age1, r.cult1));
+    pair.appendChild(personEl(r.name1, r.sex1, r.race1, r.age1));
     pair.appendChild(heartEl(r.affinity));
-    pair.appendChild(personEl(r.name2, r.sex2, r.race2, r.age2, r.cult2));
+    pair.appendChild(personEl(r.name2, r.sex2, r.race2, r.age2));
     wrap.appendChild(pair);
 
     if (isSX) {
@@ -1109,8 +1108,8 @@
             '<input id="n' + idx + '" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">' +
           '</div>' +
           '<div class="field">' +
-            '<label for="a' + idx + '">年龄（选填）</label>' +
-            '<input id="a' + idx + '" type="number" min="0" max="99999" step="1" inputmode="numeric" placeholder="选填">' +
+            '<label for="a' + idx + '">年龄</label>' +
+            '<input id="a' + idx + '" type="number" min="0" max="99999" step="1" inputmode="numeric" placeholder="请输入年龄">' +
           '</div>' +
         '</div>' +
         '<div class="field">' +
@@ -1264,9 +1263,11 @@
     var r2 = document.getElementById('r2').value;
 
     if (!n1) { showToast('请输入甲方姓名'); return; }
-    if (isNaN(a1)) { showToast('甲方年龄需为非负整数（或留空）'); return; }
+    if (a1 === null) { showToast('请输入甲方年龄'); return; }
+    if (isNaN(a1)) { showToast('甲方年龄需为非负整数'); return; }
     if (!n2) { showToast('请输入乙方姓名'); return; }
-    if (isNaN(a2)) { showToast('乙方年龄需为非负整数（或留空）'); return; }
+    if (a2 === null) { showToast('请输入乙方年龄'); return; }
+    if (isNaN(a2)) { showToast('乙方年龄需为非负整数'); return; }
     if (n1 === n2) { showToast('两位道侣姓名不能相同'); return; }
 
     if (SEXES.indexOf(sx1) < 0) sx1 = '男';
